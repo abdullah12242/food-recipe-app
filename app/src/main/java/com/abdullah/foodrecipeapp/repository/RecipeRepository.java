@@ -3,6 +3,8 @@ package com.abdullah.foodrecipeapp.repository;
 import com.abdullah.foodrecipeapp.model.Recipe;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -12,6 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class RecipeRepository {
 
     private static final RecipeRepository INSTANCE = new RecipeRepository();
+    private static final Logger LOGGER = Logger.getLogger(RecipeRepository.class.getName());
 
     private final Map<Integer, Recipe> recipes = new ConcurrentHashMap<>();
     private final List<RecipeListener> listeners = new CopyOnWriteArrayList<>();
@@ -39,10 +42,15 @@ public final class RecipeRepository {
         }
         // postcondition
         assert recipes.containsKey(recipe.getRecipeId());
+        notifyChanged();
     }
 
     public boolean remove(int recipeId) {
-        return recipes.remove(recipeId) != null;
+        boolean removed = recipes.remove(recipeId) != null;
+        if (removed) {
+            notifyChanged();
+        }
+        return removed;
     }
 
     public Optional<Recipe> findById(int recipeId) {
@@ -67,6 +75,14 @@ public final class RecipeRepository {
 
     /** Tells all listeners that recipes have changed. */
     public void notifyChanged() {
+        for (RecipeListener listener : listeners) {
+            try {
+                listener.onRecipesChanged();
+            } catch (RuntimeException e) {
+                // one broken screen must not stop the others
+                LOGGER.log(Level.WARNING, "A recipe listener failed", e);
+            }
+        }
     }
 
     /** Clears everything. Used by tests, because a singleton keeps its state. */
