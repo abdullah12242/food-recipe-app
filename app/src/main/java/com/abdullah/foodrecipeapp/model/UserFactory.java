@@ -23,6 +23,17 @@ public final class UserFactory {
      */
     public static User create(String role, int userId, String name,
                               String email, String passwordHash) {
-        throw new UnsupportedOperationException("not implemented yet");
+        // precondition
+        if (role == null) {
+            throw new IllegalArgumentException("Role must not be null");
+        }
+        switch (role) {
+            case ROLE_REGISTERED:
+                return new RegisteredUser(userId, name, email, passwordHash);
+            case ROLE_ADMIN:
+                return new Administrator(userId, name, email, passwordHash);
+            default:
+                throw new IllegalArgumentException("Unknown role: " + role);
+        }
     }
 }
