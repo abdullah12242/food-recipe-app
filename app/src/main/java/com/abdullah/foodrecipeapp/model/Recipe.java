@@ -1,0 +1,94 @@
+package com.abdullah.foodrecipeapp.model;
+
+import com.abdullah.foodrecipeapp.exception.InvalidRecipeException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** A recipe with ingredients and steps. */
+public class Recipe {
+
+    private final int recipeId;
+    private final int authorId;
+    private final String title;
+    private final int servings;
+    private RecipeStatus status = RecipeStatus.DRAFT;
+    private final List<Ingredient> ingredients = new ArrayList<>();
+    private final List<RecipeStep> steps = new ArrayList<>();
+
+    /**
+     * Creates a draft recipe.
+     *
+     * @param recipeId unique id
+     * @param authorId id of the author
+     * @param title    recipe title, not blank
+     * @param servings number of servings, greater than 0
+     */
+    public Recipe(int recipeId, int authorId, String title, int servings) {
+        if (title == null || title.trim().isEmpty()) {
+            throw new InvalidRecipeException("Title must not be empty");
+        }
+        if (servings <= 0) {
+            throw new InvalidRecipeException("Servings must be greater than 0");
+        }
+        this.recipeId = recipeId;
+        this.authorId = authorId;
+        this.title = title;
+        this.servings = servings;
+    }
+
+    /**
+     * Scales all ingredients to a new number of servings.
+     *
+     * @param newServings wanted servings, greater than 0
+     * @return scaled copies of the ingredients
+     */
+    public List<Ingredient> scaleServings(int newServings) {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
+    /** @param ingredient ingredient to add */
+    public void addIngredient(Ingredient ingredient) {
+        ingredients.add(ingredient);
+    }
+
+    /** @param step step to add */
+    public void addStep(RecipeStep step) {
+        steps.add(step);
+    }
+
+    /** @return the recipe id */
+    public int getRecipeId() {
+        return recipeId;
+    }
+
+    /** @return the author id */
+    public int getAuthorId() {
+        return authorId;
+    }
+
+    /** @return the title */
+    public String getTitle() {
+        return title;
+    }
+
+    /** @return the original number of servings */
+    public int getServings() {
+        return servings;
+    }
+
+    /** @return the current status */
+    public RecipeStatus getStatus() {
+        return status;
+    }
+
+    /** @return read-only list of ingredients */
+    public List<Ingredient> getIngredients() {
+        return Collections.unmodifiableList(ingredients);
+    }
+
+    /** @return read-only list of steps */
+    public List<RecipeStep> getSteps() {
+        return Collections.unmodifiableList(steps);
+    }
+}
