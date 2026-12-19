@@ -1,6 +1,7 @@
 package com.abdullah.foodrecipeapp.model;
 
 import java.util.ArrayList;
+import com.abdullah.foodrecipeapp.exception.InvalidRecipeException;
 import java.util.List;
 
 /** Builder that creates a Recipe step by step and checks it in build(). */
@@ -77,6 +78,23 @@ public class RecipeBuilder {
      * @return a new draft recipe
      */
     public Recipe build() {
-        throw new UnsupportedOperationException("not implemented yet");
+        // preconditions
+        if (ingredients.isEmpty()) {
+            throw new InvalidRecipeException("A recipe needs at least one ingredient");
+        }
+        if (steps.isEmpty()) {
+            throw new InvalidRecipeException("A recipe needs at least one step");
+        }
+        Recipe recipe = new Recipe(recipeId, authorId, title, servings);
+        for (Ingredient ingredient : ingredients) {
+            recipe.addIngredient(ingredient);
+        }
+        for (RecipeStep step : steps) {
+            recipe.addStep(step);
+        }
+        // postcondition
+        assert recipe.getIngredients().size() == ingredients.size();
+        assert recipe.getSteps().size() == steps.size();
+        return recipe;
     }
 }
