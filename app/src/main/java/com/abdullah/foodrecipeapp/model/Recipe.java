@@ -44,7 +44,18 @@ public class Recipe {
      * @return scaled copies of the ingredients
      */
     public List<Ingredient> scaleServings(int newServings) {
-        throw new UnsupportedOperationException("not implemented yet");
+        // precondition
+        if (newServings <= 0) {
+            throw new IllegalArgumentException("Servings must be > 0");
+        }
+        double factor = (double) newServings / servings;
+        List<Ingredient> scaled = new ArrayList<>();
+        for (Ingredient ingredient : ingredients) {
+            scaled.add(ingredient.getScaled(factor));
+        }
+        // postcondition
+        assert scaled.size() == ingredients.size();
+        return scaled;
     }
 
     /** @param ingredient ingredient to add */
