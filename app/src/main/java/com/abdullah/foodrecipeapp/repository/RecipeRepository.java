@@ -30,33 +30,30 @@ public final class RecipeRepository {
      * @param recipe the recipe, not null, with an id that is not used yet
      */
     public void add(Recipe recipe) {
-        throw new UnsupportedOperationException("not implemented yet");
+        // preconditions
+        if (recipe == null) {
+            throw new IllegalArgumentException("Recipe must not be null");
+        }
+        if (recipes.putIfAbsent(recipe.getRecipeId(), recipe) != null) {
+            throw new IllegalArgumentException("Recipe id already exists: " + recipe.getRecipeId());
+        }
+        // postcondition
+        assert recipes.containsKey(recipe.getRecipeId());
     }
 
-    /**
-     * Removes a recipe.
-     *
-     * @param recipeId id of the recipe
-     * @return true if a recipe was removed
-     */
     public boolean remove(int recipeId) {
-        throw new UnsupportedOperationException("not implemented yet");
+        return recipes.remove(recipeId) != null;
     }
 
-    /**
-     * Looks a recipe up by id.
-     *
-     * @param recipeId id of the recipe
-     * @return the recipe, or empty if there is none
-     */
     public Optional<Recipe> findById(int recipeId) {
-        throw new UnsupportedOperationException("not implemented yet");
+        return Optional.ofNullable(recipes.get(recipeId));
     }
 
-    /** @return a copy of the list of all recipes */
     public List<Recipe> getAll() {
-        throw new UnsupportedOperationException("not implemented yet");
+        return new ArrayList<>(recipes.values());
     }
+
+
 
     /** @param listener observer to register */
     public void addListener(RecipeListener listener) {
