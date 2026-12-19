@@ -7,6 +7,7 @@ import com.abdullah.foodrecipeapp.exception.InvalidRecipeException;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
+import com.abdullah.foodrecipeapp.exception.DuplicateReviewException;
 
 public class RecipeTest {
 
@@ -24,6 +25,31 @@ public class RecipeTest {
         List<Ingredient> scaled = recipe.scaleServings(4);
         assertEquals(200.0, scaled.get(0).getQuantity(), 0.001);
         assertEquals(400.0, scaled.get(1).getQuantity(), 0.001);
+    }
+    @Test
+    public void addReview_differentUsers_addsBoth() {
+        recipe.addReview(new Review(1, 4, "good"));
+        recipe.addReview(new Review(2, 5, "great"));
+        assertEquals(2, recipe.getReviews().size());
+    }
+
+    @Test
+    public void addReview_sameUserTwice_throwsDuplicateReviewException() {
+        recipe.addReview(new Review(1, 4, "good"));
+        assertThrows(DuplicateReviewException.class,
+                () -> recipe.addReview(new Review(1, 5, "again")));
+    }
+
+    @Test
+    public void getAvgRating_twoReviews_returnsAverage() {
+        recipe.addReview(new Review(1, 4, "good"));
+        recipe.addReview(new Review(2, 5, "great"));
+        assertEquals(4.5, recipe.getAvgRating(), 0.001);
+    }
+
+    @Test
+    public void getAvgRating_noReviews_returnsZero() {
+        assertEquals(0.0, recipe.getAvgRating(), 0.001);
     }
 
     @Test

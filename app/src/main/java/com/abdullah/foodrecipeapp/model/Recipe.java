@@ -4,6 +4,7 @@ import com.abdullah.foodrecipeapp.exception.InvalidRecipeException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import com.abdullah.foodrecipeapp.exception.DuplicateReviewException;
 
 /** A recipe with ingredients and steps. */
 public class Recipe {
@@ -14,6 +15,7 @@ public class Recipe {
     private final int servings;
     private RecipeStatus status = RecipeStatus.DRAFT;
     private final List<Ingredient> ingredients = new ArrayList<>();
+    private final List<Review> reviews = new ArrayList<>();
     private final List<RecipeStep> steps = new ArrayList<>();
 
     /**
@@ -56,6 +58,32 @@ public class Recipe {
         // postcondition
         assert scaled.size() == ingredients.size();
         return scaled;
+    }
+    /**
+     * Adds a review. One user may review a recipe only once.
+     *
+     * @param review the review to add
+     */
+    public void addReview(Review review) {
+        for (Review existing : reviews) {
+            if (existing.getUserId() == review.getUserId()) {
+                throw new DuplicateReviewException("User already reviewed this recipe");
+            }
+        }
+        int before = reviews.size();
+        reviews.add(review);
+        // postcondition
+        assert reviews.size() == before + 1;
+    }
+
+    /** @return average rating, 0 if there are no reviews */
+    public double getAvgRating() {
+        return reviews.stream().mapToInt(Review::getStars).average().orElse(0.0);
+    }
+
+    /** @return read-only list of reviews */
+    public List<Review> getReviews() {
+        return Collections.unmodifiableList(reviews);
     }
 
     /** @param ingredient ingredient to add */
