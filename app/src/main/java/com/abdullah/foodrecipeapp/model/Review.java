@@ -20,9 +20,15 @@ public class Review {
      * @param comment review text
      */
     public Review(int userId, int stars, String comment) {
+        // precondition
+        if (stars < MIN_STARS || stars > MAX_STARS) {
+            throw new IllegalArgumentException("Stars must be between 1 and 5");
+        }
         this.userId = userId;
         this.stars = stars;
         this.comment = comment == null ? "" : comment;
+        // invariant
+        assert this.stars >= MIN_STARS && this.stars <= MAX_STARS;
     }
 
     /** @return id of the author */
