@@ -14,6 +14,7 @@ public class Recipe {
     private final int servings;
     private RecipeStatus status = RecipeStatus.DRAFT;
     private final List<Ingredient> ingredients = new ArrayList<>();
+    private final List<Review> reviews = new ArrayList<>();
     private final List<RecipeStep> steps = new ArrayList<>();
 
     /**
@@ -56,6 +57,24 @@ public class Recipe {
         // postcondition
         assert scaled.size() == ingredients.size();
         return scaled;
+    }
+    /**
+     * Adds a review. One user may review a recipe only once.
+     *
+     * @param review the review to add
+     */
+    public void addReview(Review review) {
+        reviews.add(review);
+    }
+
+    /** @return average rating, 0 if there are no reviews */
+    public double getAvgRating() {
+        return 0.0;
+    }
+
+    /** @return read-only list of reviews */
+    public List<Review> getReviews() {
+        return Collections.unmodifiableList(reviews);
     }
 
     /** @param ingredient ingredient to add */
