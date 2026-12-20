@@ -48,15 +48,7 @@ public abstract class User {
         return passwordHash;
     }
 
-    /**
-     * Compares a typed-password hash with the stored one.
-     *
-     * @param hash hash of the typed password
-     * @return true if they match
-     */
-    public boolean checkPasswordHash(String hash) {
-        return passwordHash != null && passwordHash.equals(hash);
-    }
+
 
     /** @return the role name, for example "REGISTERED_USER" */
     public abstract String getRole();
