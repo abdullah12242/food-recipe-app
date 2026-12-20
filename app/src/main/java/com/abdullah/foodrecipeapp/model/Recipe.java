@@ -133,6 +133,44 @@ public class Recipe {
     public RecipeStatus getStatus() {
         return status;
     }
+    /** Moves the recipe from DRAFT to PENDING_REVIEW. */
+    public void submit() {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
+    /** Moves the recipe from PENDING_REVIEW to PUBLISHED. */
+    public void approve() {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
+    /**
+     * Moves the recipe from PENDING_REVIEW to REJECTED.
+     *
+     * @param reason why it was rejected, not blank
+     */
+    public void reject(String reason) {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
+    /** Moves a REJECTED recipe back to DRAFT so the author can edit it. */
+    public void reopen() {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
+    /** Moves the recipe from PUBLISHED to ARCHIVED. */
+    public void archive() {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
+    /** Moves the recipe from ARCHIVED back to PUBLISHED. */
+    public void restore() {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
+    /** @return why the recipe was rejected, empty if it never was */
+    public String getRejectionReason() {
+        return "";
+    }
     /** @return the category id, 0 means no category */
     public int getCategoryId() {
         return categoryId;
