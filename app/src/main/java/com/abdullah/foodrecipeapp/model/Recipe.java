@@ -38,6 +38,18 @@ public class Recipe {
         this.title = title;
         this.servings = servings;
     }
+    /**
+     * Restores a saved status when a recipe is loaded from storage.
+     * Normal code must use the status methods instead of this one.
+     *
+     * @param savedStatus the status that was saved, not null
+     */
+    public void restoreStatus(RecipeStatus savedStatus) {
+        if (savedStatus == null) {
+            throw new IllegalArgumentException("Status must not be null");
+        }
+        this.status = savedStatus;
+    }
 
     /**
      * Scales all ingredients to a new number of servings.
