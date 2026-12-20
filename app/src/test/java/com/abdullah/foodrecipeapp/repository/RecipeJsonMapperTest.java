@@ -72,6 +72,23 @@ public class RecipeJsonMapperTest {
         recipe.setCategoryId(3);
         assertEquals(3, roundTrip(recipe).getCategoryId());
     }
+    @Test
+    public void roundTrip_keepsRejectionReason() {
+        Recipe recipe = new RecipeBuilder(6, 10).title("Soup").servings(2)
+                .addIngredient("Water", 1, "l").addStep("Boil", 60).build();
+        recipe.submit();
+        recipe.reject("Add a photo");
+        Recipe loaded = roundTrip(recipe);
+        assertEquals(RecipeStatus.REJECTED, loaded.getStatus());
+        assertEquals("Add a photo", loaded.getRejectionReason());
+    }
+
+    @Test
+    public void fromJson_noRejectionReasonField_usesEmptyText() {
+        String json = "[{\"id\":1,\"authorId\":2,\"title\":\"T\",\"servings\":2,"
+                + "\"status\":\"DRAFT\",\"ingredients\":[],\"steps\":[],\"reviews\":[]}]";
+        assertEquals("", RecipeJsonMapper.fromJson(json).get(0).getRejectionReason());
+    }
 
     @Test
     public void fromJson_noCategoryField_usesZero() {
