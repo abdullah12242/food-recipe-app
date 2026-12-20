@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import static com.abdullah.foodrecipeapp.repository.JsonFields.optional;
 import static com.abdullah.foodrecipeapp.repository.JsonFields.require;
+import static com.abdullah.foodrecipeapp.repository.JsonFields.optionalInt;
 
 /** Converts recipes to JSON text and back. */
 public final class RecipeJsonMapper {
@@ -68,6 +69,7 @@ public final class RecipeJsonMapper {
         o.addProperty("title", recipe.getTitle());
         o.addProperty("servings", recipe.getServings());
         o.addProperty("status", recipe.getStatus().name());
+        o.addProperty("categoryId", recipe.getCategoryId());
 
         JsonArray ingredients = new JsonArray();
         for (Ingredient i : recipe.getIngredients()) {
@@ -129,6 +131,7 @@ public final class RecipeJsonMapper {
                     require(r, "stars").getAsInt(),
                     optional(r, "comment")));
         }
+        recipe.setCategoryId(optionalInt(o, "categoryId", 0));
         recipe.restoreStatus(RecipeStatus.valueOf(require(o, "status").getAsString()));
         return recipe;
     }
