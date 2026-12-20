@@ -52,6 +52,14 @@ public class Recipe {
         }
         this.state = RecipeState.of(savedStatus);
     }
+    /**
+     * Restores a saved rejection reason when a recipe is loaded from storage.
+     *
+     * @param savedReason the saved reason, null is treated as empty
+     */
+    public void restoreRejectionReason(String savedReason) {
+        this.rejectionReason = savedReason == null ? "" : savedReason;
+    }
 
     /**
      * Scales all ingredients to a new number of servings.

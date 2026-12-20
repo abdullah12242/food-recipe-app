@@ -70,6 +70,7 @@ public final class RecipeJsonMapper {
         o.addProperty("servings", recipe.getServings());
         o.addProperty("status", recipe.getStatus().name());
         o.addProperty("categoryId", recipe.getCategoryId());
+        o.addProperty("rejectionReason", recipe.getRejectionReason());
 
         JsonArray ingredients = new JsonArray();
         for (Ingredient i : recipe.getIngredients()) {
@@ -133,6 +134,7 @@ public final class RecipeJsonMapper {
         }
         recipe.setCategoryId(optionalInt(o, "categoryId", 0));
         recipe.restoreStatus(RecipeStatus.valueOf(require(o, "status").getAsString()));
+        recipe.restoreRejectionReason(optional(o, "rejectionReason"));
         return recipe;
     }
 
