@@ -61,8 +61,13 @@ public final class RecipeJsonMapper {
             throw new StorageException("Recipe data is invalid: " + e.getMessage(), e);
         }
     }
-
     private static JsonObject toJsonObject(Recipe recipe) {
+        // lock the recipe, so the saved data is one consistent snapshot
+        synchronized (recipe) {
+            return writeRecipe(recipe);
+        }
+    }
+    private static JsonObject writeRecipe(Recipe recipe) {
         JsonObject o = new JsonObject();
         o.addProperty("id", recipe.getRecipeId());
         o.addProperty("authorId", recipe.getAuthorId());

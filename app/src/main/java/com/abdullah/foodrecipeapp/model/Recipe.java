@@ -5,20 +5,22 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import com.abdullah.foodrecipeapp.exception.DuplicateReviewException;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /** A recipe with ingredients and steps. */
 public class Recipe {
 
     private final int recipeId;
-    private int categoryId;
     private final int authorId;
     private final String title;
     private final int servings;
-    private RecipeState state = new DraftState();
-    private String rejectionReason = "";
-    private final List<Ingredient> ingredients = new ArrayList<>();
-    private final List<Review> reviews = new ArrayList<>();
-    private final List<RecipeStep> steps = new ArrayList<>();
+    private volatile RecipeState state = new DraftState();
+    private volatile String rejectionReason = "";
+    private volatile int categoryId;
+    private final List<Ingredient> ingredients = new CopyOnWriteArrayList<>();
+    private final List<Review> reviews = new CopyOnWriteArrayList<>();
+    private final List<RecipeStep> steps = new CopyOnWriteArrayList<>();
+
 
     /**
      * Creates a draft recipe.
@@ -46,7 +48,7 @@ public class Recipe {
      *
      * @param savedStatus the status that was saved, not null
      */
-    public void restoreStatus(RecipeStatus savedStatus) {
+    public synchronized void restoreStatus(RecipeStatus savedStatus) {
         if (savedStatus == null) {
             throw new IllegalArgumentException("Status must not be null");
         }
@@ -57,7 +59,7 @@ public class Recipe {
      *
      * @param savedReason the saved reason, null is treated as empty
      */
-    public void restoreRejectionReason(String savedReason) {
+    public synchronized void restoreRejectionReason(String savedReason) {
         this.rejectionReason = savedReason == null ? "" : savedReason;
     }
 
@@ -86,7 +88,7 @@ public class Recipe {
      *
      * @param review the review to add
      */
-    public void addReview(Review review) {
+    public synchronized void addReview(Review review) {
         for (Review existing : reviews) {
             if (existing.getUserId() == review.getUserId()) {
                 throw new DuplicateReviewException("User already reviewed this recipe");
@@ -109,12 +111,12 @@ public class Recipe {
     }
 
     /** @param ingredient ingredient to add */
-    public void addIngredient(Ingredient ingredient) {
+    public synchronized void addIngredient(Ingredient ingredient) {
         ingredients.add(ingredient);
     }
 
     /** @param step step to add */
-    public void addStep(RecipeStep step) {
+    public synchronized void addStep(RecipeStep step) {
         steps.add(step);
     }
 
@@ -144,13 +146,13 @@ public class Recipe {
     }
     /** Moves the recipe from DRAFT to PENDING_REVIEW. */
     /** Moves the recipe from DRAFT to PENDING_REVIEW. */
-    public void submit() {
+    public synchronized void submit() {
         state.submit(this);
         assert getStatus() == RecipeStatus.PENDING_REVIEW;
     }
 
     /** Moves the recipe from PENDING_REVIEW to PUBLISHED. */
-    public void approve() {
+    public synchronized void approve() {
         state.approve(this);
         assert getStatus() == RecipeStatus.PUBLISHED;
     }
@@ -160,7 +162,7 @@ public class Recipe {
      *
      * @param reason why it was rejected, not blank
      */
-    public void reject(String reason) {
+    public synchronized void reject(String reason) {
         // precondition from the state diagram: [reason not empty]
         if (reason == null || reason.trim().isEmpty()) {
             throw new IllegalArgumentException("A rejection reason is required");
@@ -171,19 +173,19 @@ public class Recipe {
     }
 
     /** Moves a REJECTED recipe back to DRAFT so the author can edit it. */
-    public void reopen() {
+    public synchronized void reopen() {
         state.reopen(this);
         assert getStatus() == RecipeStatus.DRAFT;
     }
 
     /** Moves the recipe from PUBLISHED to ARCHIVED. */
-    public void archive() {
+    public synchronized void archive() {
         state.archive(this);
         assert getStatus() == RecipeStatus.ARCHIVED;
     }
 
     /** Moves the recipe from ARCHIVED back to PUBLISHED. */
-    public void restore() {
+    public synchronized void restore() {
         state.restore(this);
         assert getStatus() == RecipeStatus.PUBLISHED;
     }
@@ -209,7 +211,7 @@ public class Recipe {
      *
      * @param categoryId category id, 0 for none, must not be negative
      */
-    public void setCategoryId(int categoryId) {
+    public synchronized void setCategoryId(int categoryId) {
         if (categoryId < 0) {
             throw new IllegalArgumentException("Category id must not be negative");
         }
