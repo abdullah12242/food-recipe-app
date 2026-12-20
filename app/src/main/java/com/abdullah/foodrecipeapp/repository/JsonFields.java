@@ -25,6 +25,18 @@ final class JsonFields {
         }
         return element;
     }
+    /**
+     * Returns a whole-number field that may be missing.
+     *
+     * @param o            the JSON object
+     * @param key          the field name
+     * @param defaultValue value to use if the field is missing
+     * @return the number, or defaultValue
+     */
+    static int optionalInt(JsonObject o, String key, int defaultValue) {
+        JsonElement element = o.get(key);
+        return (element == null || element.isJsonNull()) ? defaultValue : element.getAsInt();
+    }
 
     /**
      * Returns a text field that may be missing.

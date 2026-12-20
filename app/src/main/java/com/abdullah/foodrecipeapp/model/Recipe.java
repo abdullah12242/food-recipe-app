@@ -10,6 +10,7 @@ import com.abdullah.foodrecipeapp.exception.DuplicateReviewException;
 public class Recipe {
 
     private final int recipeId;
+    private int categoryId;
     private final int authorId;
     private final String title;
     private final int servings;
@@ -131,6 +132,22 @@ public class Recipe {
     /** @return the current status */
     public RecipeStatus getStatus() {
         return status;
+    }
+    /** @return the category id, 0 means no category */
+    public int getCategoryId() {
+        return categoryId;
+    }
+
+    /**
+     * Sets the category of the recipe.
+     *
+     * @param categoryId category id, 0 for none, must not be negative
+     */
+    public void setCategoryId(int categoryId) {
+        if (categoryId < 0) {
+            throw new IllegalArgumentException("Category id must not be negative");
+        }
+        this.categoryId = categoryId;
     }
 
     /** @return read-only list of ingredients */

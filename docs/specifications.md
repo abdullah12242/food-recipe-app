@@ -11,4 +11,6 @@ Post-conditions and invariants are checked with `assert` (active in unit tests).
 | RecipeBuilder.build() | At least one ingredient and one step, else InvalidRecipeException | Recipe has the same ingredients and steps as the builder (assert) |
 | RecipeRepository.add(r) | r is not null and its id is unused | The recipe can be found by its id (assert) |
 | AuthController.register(...) | Name not blank, valid e-mail, password >= 6 characters, e-mail not used | The new user can be found by e-mail (assert) |
-| PasswordHasher.hash(p) | p is not null or empty | Result has the form salt:hash |
+| PasswordHasher.hash(p) | p is not null or empty | Result has the form salt:hash || RecipeController.searchRecipes(q, c) | c >= 0, else IllegalArgumentException | Every returned recipe is PUBLISHED (assert) |
+| RecipeController.getRecipe(id) | The recipe exists and is PUBLISHED, else RecipeNotFoundException | The returned recipe has the requested id |
+| ReviewController.addReview(...) | Recipe is published; 1 <= stars <= 5; the user has not reviewed it yet | The review is stored and all listeners are notified |

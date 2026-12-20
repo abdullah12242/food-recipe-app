@@ -66,6 +66,19 @@ public class RecipeJsonMapperTest {
         assertEquals(4, loaded.getReviews().get(0).getStars());
         assertEquals("good", loaded.getReviews().get(0).getComment());
     }
+    @Test
+    public void roundTrip_keepsCategory() {
+        Recipe recipe = sampleRecipe();
+        recipe.setCategoryId(3);
+        assertEquals(3, roundTrip(recipe).getCategoryId());
+    }
+
+    @Test
+    public void fromJson_noCategoryField_usesZero() {
+        String json = "[{\"id\":1,\"authorId\":2,\"title\":\"T\",\"servings\":2,"
+                + "\"status\":\"DRAFT\",\"ingredients\":[],\"steps\":[],\"reviews\":[]}]";
+        assertEquals(0, RecipeJsonMapper.fromJson(json).get(0).getCategoryId());
+    }
 
     @Test
     public void roundTrip_emptyList_givesEmptyList() {

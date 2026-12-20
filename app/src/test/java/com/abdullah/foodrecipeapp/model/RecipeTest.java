@@ -46,6 +46,21 @@ public class RecipeTest {
         recipe.addReview(new Review(2, 5, "great"));
         assertEquals(4.5, recipe.getAvgRating(), 0.001);
     }
+    @Test
+    public void getCategoryId_newRecipe_isZero() {
+        assertEquals(0, recipe.getCategoryId());
+    }
+
+    @Test
+    public void setCategoryId_validId_isStored() {
+        recipe.setCategoryId(3);
+        assertEquals(3, recipe.getCategoryId());
+    }
+
+    @Test
+    public void setCategoryId_negativeId_throwsException() {
+        assertThrows(IllegalArgumentException.class, () -> recipe.setCategoryId(-1));
+    }
 
     @Test
     public void getAvgRating_noReviews_returnsZero() {
