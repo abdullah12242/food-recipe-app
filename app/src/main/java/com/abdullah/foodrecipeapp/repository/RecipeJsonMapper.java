@@ -13,6 +13,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.ArrayList;
 import java.util.List;
+import static com.abdullah.foodrecipeapp.repository.JsonFields.optional;
+import static com.abdullah.foodrecipeapp.repository.JsonFields.require;
 
 /** Converts recipes to JSON text and back. */
 public final class RecipeJsonMapper {
@@ -131,16 +133,5 @@ public final class RecipeJsonMapper {
         return recipe;
     }
 
-    private static JsonElement require(JsonObject o, String key) {
-        JsonElement element = o.get(key);
-        if (element == null || element.isJsonNull()) {
-            throw new StorageException("Missing field: " + key);
-        }
-        return element;
-    }
 
-    private static String optional(JsonObject o, String key) {
-        JsonElement element = o.get(key);
-        return (element == null || element.isJsonNull()) ? "" : element.getAsString();
-    }
 }
