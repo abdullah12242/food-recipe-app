@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Singleton store of all recipes. Screens observe it through RecipeListener. */
 public final class RecipeRepository {
@@ -26,6 +27,10 @@ public final class RecipeRepository {
     public static RecipeRepository getInstance() {
         return INSTANCE;
     }
+    /** @return a new unused recipe id */
+    public int nextId() {
+        return lastId.incrementAndGet();
+    }
 
     /**
      * Adds a recipe.
@@ -40,6 +45,7 @@ public final class RecipeRepository {
         if (recipes.putIfAbsent(recipe.getRecipeId(), recipe) != null) {
             throw new IllegalArgumentException("Recipe id already exists: " + recipe.getRecipeId());
         }
+        lastId.accumulateAndGet(recipe.getRecipeId(), Math::max);
         // postcondition
         assert recipes.containsKey(recipe.getRecipeId());
         notifyChanged();
@@ -72,6 +78,7 @@ public final class RecipeRepository {
     public void removeListener(RecipeListener listener) {
         listeners.remove(listener);
     }
+    private final AtomicInteger lastId = new AtomicInteger(0);
 
     /** Tells all listeners that recipes have changed. */
     public void notifyChanged() {

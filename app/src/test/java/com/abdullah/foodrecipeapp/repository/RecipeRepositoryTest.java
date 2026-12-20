@@ -10,6 +10,7 @@ import com.abdullah.foodrecipeapp.model.Recipe;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
+import static org.junit.Assert.assertNotEquals;
 
 public class RecipeRepositoryTest {
 
@@ -23,6 +24,16 @@ public class RecipeRepositoryTest {
     public void setUp() {
         repo = RecipeRepository.getInstance();
         repo.reset();
+    }
+    @Test
+    public void nextId_calledTwice_returnsDifferentIds() {
+        assertNotEquals(repo.nextId(), repo.nextId());
+    }
+
+    @Test
+    public void nextId_afterAddingRecipeWithHighId_returnsHigherId() {
+        repo.add(recipe(50));
+        assertTrue(repo.nextId() > 50);
     }
 
     @Test
