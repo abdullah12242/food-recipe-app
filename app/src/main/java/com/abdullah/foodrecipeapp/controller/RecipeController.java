@@ -8,6 +8,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
+import com.abdullah.foodrecipeapp.exception.NotAuthorizedException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 
 /** Searches and reads recipes for the screens. */
@@ -31,7 +34,7 @@ public class RecipeController {
     }
     /** @return a new unused recipe id for a recipe that is being written */
     public int nextRecipeId() {
-        throw new UnsupportedOperationException("not implemented yet");
+        return repository.nextId();
     }
 
     /**
@@ -40,9 +43,29 @@ public class RecipeController {
      * @param userId id of the user who submits, must be the author
      * @param recipe the draft recipe, not null
      * @return the submitted recipe
+     * @throws NotAuthorizedException if the user is not the author
      */
-    public Recipe submitRecipe(int userId, Recipe recipe) {
-        throw new UnsupportedOperationException("not implemented yet");
+    public synchronized Recipe submitRecipe(int userId, Recipe recipe) {
+        // preconditions
+        if (recipe == null) {
+            throw new IllegalArgumentException("Recipe must not be null");
+        }
+        if (recipe.getAuthorId() != userId) {
+            LOGGER.log(Level.WARNING, "User {0} tried to submit a recipe of another user", userId);
+            throw new NotAuthorizedException("You can only submit your own recipes");
+        }
+        if (repository.findById(recipe.getRecipeId()).isPresent()) {
+            throw new IllegalArgumentException("Recipe id already exists: " + recipe.getRecipeId());
+        }
+
+        recipe.submit();
+        repository.add(recipe);
+        LOGGER.log(Level.INFO, "User {0} submitted recipe {1}",
+                new Object[] {userId, recipe.getRecipeId()});
+
+        // postcondition
+        assert repository.findById(recipe.getRecipeId()).isPresent();
+        return recipe;
     }
 
     /**
@@ -97,6 +120,7 @@ public class RecipeController {
                 .sorted(Comparator.comparingInt(Recipe::getRecipeId))
                 .collect(Collectors.toList());
     }
+    private static final Logger LOGGER = Logger.getLogger(RecipeController.class.getName());
 
     private static boolean matches(Recipe recipe, String wanted) {
         if (wanted.isEmpty()) {

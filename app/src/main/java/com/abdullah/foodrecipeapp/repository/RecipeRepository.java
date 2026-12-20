@@ -29,7 +29,7 @@ public final class RecipeRepository {
     }
     /** @return a new unused recipe id */
     public int nextId() {
-        throw new UnsupportedOperationException("not implemented yet");
+        return lastId.incrementAndGet();
     }
 
     /**
@@ -45,6 +45,7 @@ public final class RecipeRepository {
         if (recipes.putIfAbsent(recipe.getRecipeId(), recipe) != null) {
             throw new IllegalArgumentException("Recipe id already exists: " + recipe.getRecipeId());
         }
+        lastId.accumulateAndGet(recipe.getRecipeId(), Math::max);
         // postcondition
         assert recipes.containsKey(recipe.getRecipeId());
         notifyChanged();
