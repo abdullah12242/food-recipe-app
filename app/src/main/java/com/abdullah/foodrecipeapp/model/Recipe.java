@@ -14,7 +14,8 @@ public class Recipe {
     private final int authorId;
     private final String title;
     private final int servings;
-    private RecipeStatus status = RecipeStatus.DRAFT;
+    private RecipeState state = new DraftState();
+    private String rejectionReason = "";
     private final List<Ingredient> ingredients = new ArrayList<>();
     private final List<Review> reviews = new ArrayList<>();
     private final List<RecipeStep> steps = new ArrayList<>();
@@ -49,7 +50,7 @@ public class Recipe {
         if (savedStatus == null) {
             throw new IllegalArgumentException("Status must not be null");
         }
-        this.status = savedStatus;
+        this.state = RecipeState.of(savedStatus);
     }
 
     /**
@@ -131,16 +132,19 @@ public class Recipe {
 
     /** @return the current status */
     public RecipeStatus getStatus() {
-        return status;
+        return state.getStatus();
     }
     /** Moves the recipe from DRAFT to PENDING_REVIEW. */
+    /** Moves the recipe from DRAFT to PENDING_REVIEW. */
     public void submit() {
-        throw new UnsupportedOperationException("not implemented yet");
+        state.submit(this);
+        assert getStatus() == RecipeStatus.PENDING_REVIEW;
     }
 
     /** Moves the recipe from PENDING_REVIEW to PUBLISHED. */
     public void approve() {
-        throw new UnsupportedOperationException("not implemented yet");
+        state.approve(this);
+        assert getStatus() == RecipeStatus.PUBLISHED;
     }
 
     /**
@@ -149,28 +153,44 @@ public class Recipe {
      * @param reason why it was rejected, not blank
      */
     public void reject(String reason) {
-        throw new UnsupportedOperationException("not implemented yet");
+        // precondition from the state diagram: [reason not empty]
+        if (reason == null || reason.trim().isEmpty()) {
+            throw new IllegalArgumentException("A rejection reason is required");
+        }
+        state.reject(this);
+        rejectionReason = reason.trim();
+        assert getStatus() == RecipeStatus.REJECTED;
     }
 
     /** Moves a REJECTED recipe back to DRAFT so the author can edit it. */
     public void reopen() {
-        throw new UnsupportedOperationException("not implemented yet");
+        state.reopen(this);
+        assert getStatus() == RecipeStatus.DRAFT;
     }
 
     /** Moves the recipe from PUBLISHED to ARCHIVED. */
     public void archive() {
-        throw new UnsupportedOperationException("not implemented yet");
+        state.archive(this);
+        assert getStatus() == RecipeStatus.ARCHIVED;
     }
 
     /** Moves the recipe from ARCHIVED back to PUBLISHED. */
     public void restore() {
-        throw new UnsupportedOperationException("not implemented yet");
+        state.restore(this);
+        assert getStatus() == RecipeStatus.PUBLISHED;
     }
 
     /** @return why the recipe was rejected, empty if it never was */
     public String getRejectionReason() {
-        return "";
+        return rejectionReason;
     }
+
+    /** @param newState the state the recipe moves to (used by the state classes only) */
+    void setState(RecipeState newState) {
+        this.state = newState;
+    }
+
+
     /** @return the category id, 0 means no category */
     public int getCategoryId() {
         return categoryId;
