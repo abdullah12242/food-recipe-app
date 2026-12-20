@@ -16,6 +16,7 @@ import com.abdullah.foodrecipeapp.model.User;
 import com.abdullah.foodrecipeapp.repository.RecipeListener;
 import com.abdullah.foodrecipeapp.repository.RecipeRepository;
 import com.abdullah.foodrecipeapp.repository.UserRepository;
+import com.abdullah.foodrecipeapp.service.NotificationService;
 import java.util.List;
 import org.junit.After;
 import org.junit.Before;
@@ -23,10 +24,31 @@ import org.junit.Test;
 
 public class AdminControllerTest {
 
+    /** Fake notification service that records what it is asked to send. */
+    private static class RecordingNotifier implements NotificationService {
+        private int calls;
+        private int lastUserId;
+        private String lastMessage = "";
+        private boolean result = true;
+        private RuntimeException failure;
+
+        @Override
+        public boolean send(int userId, String message) {
+            calls++;
+            lastUserId = userId;
+            lastMessage = message;
+            if (failure != null) {
+                throw failure;
+            }
+            return result;
+        }
+    }
+
     private RecipeRepository repo;
     private AdminController admin;
     private User adminUser;
     private User normalUser;
+    private RecordingNotifier notifier;
     private RecipeListener listener;
     private int notifications;
 
@@ -50,7 +72,8 @@ public class AdminControllerTest {
         }
         adminUser = new Administrator(1, "Sara", "sara@mail.com", "h");
         normalUser = new RegisteredUser(2, "Ali", "ali@mail.com", "h");
-        admin = new AdminController(repo, new AuthController(new UserRepository()));
+        notifier = new RecordingNotifier();
+        admin = new AdminController(repo, new AuthController(new UserRepository()), notifier);
 
         notifications = 0;
         listener = () -> notifications++;
@@ -65,12 +88,19 @@ public class AdminControllerTest {
     @Test
     public void constructor_nullRepository_throwsException() {
         assertThrows(IllegalArgumentException.class,
-                () -> new AdminController(null, new AuthController(new UserRepository())));
+                () -> new AdminController(null, new AuthController(new UserRepository()), notifier));
     }
 
     @Test
     public void constructor_nullAuth_throwsException() {
-        assertThrows(IllegalArgumentException.class, () -> new AdminController(repo, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> new AdminController(repo, null, notifier));
+    }
+
+    @Test
+    public void constructor_nullNotifications_throwsException() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new AdminController(repo, new AuthController(new UserRepository()), null));
     }
 
     @Test
@@ -196,5 +226,76 @@ public class AdminControllerTest {
         assertTrue(recipes.searchRecipes("", RecipeController.ALL_CATEGORIES).isEmpty());
         admin.approveRecipe(adminUser, 1);
         assertEquals(1, recipes.searchRecipes("", RecipeController.ALL_CATEGORIES).size());
+    }
+
+    // ---- new tests: the author is told about the decision ----
+
+    @Test
+    public void approveRecipe_success_notifiesTheAuthor() {
+        pending(1);
+        admin.approveRecipe(adminUser, 1);
+        assertEquals(1, notifier.calls);
+        assertEquals(10, notifier.lastUserId);
+        assertTrue(notifier.lastMessage.contains("approved"));
+        assertTrue(notifier.lastMessage.contains("Recipe 1"));
+    }
+
+    @Test
+    public void rejectRecipe_success_notifiesTheAuthorWithTheReason() {
+        pending(1);
+        admin.rejectRecipe(adminUser, 1, "Photo is missing");
+        assertEquals(1, notifier.calls);
+        assertEquals(10, notifier.lastUserId);
+        assertTrue(notifier.lastMessage.contains("rejected"));
+        assertTrue(notifier.lastMessage.contains("Photo is missing"));
+    }
+
+    @Test
+    public void approveRecipe_invalidTransition_doesNotNotifyTheAuthor() {
+        repo.add(recipe(1));
+        assertThrows(InvalidStateTransitionException.class,
+                () -> admin.approveRecipe(adminUser, 1));
+        assertEquals(0, notifier.calls);
+    }
+
+    @Test
+    public void approveRecipe_normalUser_doesNotNotifyTheAuthor() {
+        pending(1);
+        assertThrows(NotAuthorizedException.class, () -> admin.approveRecipe(normalUser, 1));
+        assertEquals(0, notifier.calls);
+    }
+
+    @Test
+    public void rejectRecipe_blankReason_doesNotNotifyTheAuthor() {
+        pending(1);
+        assertThrows(IllegalArgumentException.class, () -> admin.rejectRecipe(adminUser, 1, " "));
+        assertEquals(0, notifier.calls);
+    }
+
+    @Test
+    public void approveRecipe_notificationNotDelivered_recipeIsStillPublished() {
+        Recipe recipe = pending(1);
+        notifier.result = false;
+        admin.approveRecipe(adminUser, 1);
+        assertEquals(RecipeStatus.PUBLISHED, recipe.getStatus());
+        assertEquals(1, notifier.calls);
+    }
+
+    @Test
+    public void approveRecipe_notificationThrows_recipeIsStillPublished() {
+        Recipe recipe = pending(1);
+        notifier.failure = new IllegalStateException("push down");
+        admin.approveRecipe(adminUser, 1);
+        assertEquals(RecipeStatus.PUBLISHED, recipe.getStatus());
+        assertEquals(1, notifier.calls);
+    }
+
+    @Test
+    public void rejectRecipe_notificationNotDelivered_recipeIsStillRejected() {
+        Recipe recipe = pending(1);
+        notifier.result = false;
+        admin.rejectRecipe(adminUser, 1, "Too short");
+        assertEquals(RecipeStatus.REJECTED, recipe.getStatus());
+        assertEquals(1, notifier.calls);
     }
 }

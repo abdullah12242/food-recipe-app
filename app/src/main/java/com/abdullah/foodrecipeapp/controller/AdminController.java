@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
+import com.abdullah.foodrecipeapp.service.NotificationService;
 
 /** Lets administrators review pending recipes. Every method checks the administrator role. */
 public class AdminController {
@@ -20,6 +21,7 @@ public class AdminController {
 
     private final RecipeRepository repository;
     private final AuthController auth;
+    private final NotificationService notifications;
 
     /**
      * Creates the controller.
@@ -27,12 +29,14 @@ public class AdminController {
      * @param repository the recipe store, not null
      * @param auth       used for the role check, not null
      */
-    public AdminController(RecipeRepository repository, AuthController auth) {
+    public AdminController(RecipeRepository repository, AuthController auth,
+                           NotificationService notifications) {
         if (repository == null || auth == null) {
             throw new IllegalArgumentException("Repository and auth controller are required");
         }
         this.repository = repository;
         this.auth = auth;
+        this.notifications = notifications;
     }
 
     /**
