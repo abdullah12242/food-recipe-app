@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
+
 /** Searches and reads recipes for the screens. */
 public class RecipeController {
 
@@ -27,6 +28,21 @@ public class RecipeController {
             throw new IllegalArgumentException("Repository must not be null");
         }
         this.repository = repository;
+    }
+    /** @return a new unused recipe id for a recipe that is being written */
+    public int nextRecipeId() {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
+    /**
+     * Submits a draft recipe for review: it becomes PENDING_REVIEW and is stored.
+     *
+     * @param userId id of the user who submits, must be the author
+     * @param recipe the draft recipe, not null
+     * @return the submitted recipe
+     */
+    public Recipe submitRecipe(int userId, Recipe recipe) {
+        throw new UnsupportedOperationException("not implemented yet");
     }
 
     /**

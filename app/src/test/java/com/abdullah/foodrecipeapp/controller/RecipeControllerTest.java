@@ -12,6 +12,13 @@ import com.abdullah.foodrecipeapp.repository.RecipeRepository;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+
+import com.abdullah.foodrecipeapp.exception.InvalidRecipeException;
+import com.abdullah.foodrecipeapp.exception.InvalidStateTransitionException;
+import com.abdullah.foodrecipeapp.exception.NotAuthorizedException;
+import com.abdullah.foodrecipeapp.model.Ingredient;
 
 public class RecipeControllerTest {
 
@@ -75,6 +82,69 @@ public class RecipeControllerTest {
         List<Recipe> found = controller.searchRecipes("egg", RecipeController.ALL_CATEGORIES);
         assertEquals(1, found.size());
         assertEquals("Omelette", found.get(0).getTitle());
+    }
+    private Recipe newDraft(int id, int authorId) {
+        return new RecipeBuilder(id, authorId).title("New " + id).servings(2)
+                .addIngredient("Flour", 100, "g").addStep("Mix", 0).build();
+    }
+
+    @Test
+    public void nextRecipeId_calledTwice_returnsDifferentIds() {
+        assertNotEquals(controller.nextRecipeId(), controller.nextRecipeId());
+    }
+
+    @Test
+    public void submitRecipe_ownCompleteDraft_becomesPendingAndIsStored() {
+        Recipe result = controller.submitRecipe(10, newDraft(1, 10));
+        assertEquals(RecipeStatus.PENDING_REVIEW, result.getStatus());
+        assertTrue(repo.findById(1).isPresent());
+    }
+
+    @Test
+    public void submitRecipe_ownRecipe_isNotInSearchUntilApproved() {
+        controller.submitRecipe(10, newDraft(1, 10));
+        assertTrue(controller.searchRecipes("", RecipeController.ALL_CATEGORIES).isEmpty());
+    }
+
+    @Test
+    public void submitRecipe_ownRecipe_appearsInMyRecipes() {
+        controller.submitRecipe(10, newDraft(1, 10));
+        assertEquals(1, controller.getMyRecipes(10).size());
+    }
+
+    @Test
+    public void submitRecipe_someoneElsesRecipe_throwsNotAuthorizedAndStoresNothing() {
+        assertThrows(NotAuthorizedException.class,
+                () -> controller.submitRecipe(11, newDraft(1, 10)));
+        assertFalse(repo.findById(1).isPresent());
+    }
+
+    @Test
+    public void submitRecipe_nullRecipe_throwsException() {
+        assertThrows(IllegalArgumentException.class, () -> controller.submitRecipe(10, null));
+    }
+
+    @Test
+    public void submitRecipe_recipeWithoutSteps_throwsInvalidRecipeExceptionAndStoresNothing() {
+        Recipe incomplete = new Recipe(1, 10, "Empty", 2);
+        incomplete.addIngredient(new Ingredient("Flour", 100, "g"));
+        assertThrows(InvalidRecipeException.class, () -> controller.submitRecipe(10, incomplete));
+        assertFalse(repo.findById(1).isPresent());
+    }
+
+    @Test
+    public void submitRecipe_idAlreadyUsed_throwsException() {
+        addRecipe(1, 10, "Old", "Flour", RecipeStatus.PUBLISHED, 0);
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.submitRecipe(10, newDraft(1, 10)));
+    }
+
+    @Test
+    public void submitRecipe_alreadyPendingRecipe_throwsInvalidStateTransitionException() {
+        Recipe pending = newDraft(1, 10);
+        pending.submit();
+        assertThrows(InvalidStateTransitionException.class,
+                () -> controller.submitRecipe(10, pending));
     }
 
     @Test
