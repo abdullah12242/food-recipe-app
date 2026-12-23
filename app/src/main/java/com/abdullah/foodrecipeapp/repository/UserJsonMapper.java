@@ -37,8 +37,13 @@ public final class UserJsonMapper {
             o.addProperty("email", user.getEmail());
             o.addProperty("passwordHash", user.getPasswordHash());
             if (user instanceof RegisteredUser) {
-                o.addProperty("dietaryPreference",
-                        ((RegisteredUser) user).getDietaryPreference());
+                RegisteredUser registered = (RegisteredUser) user;
+                o.addProperty("dietaryPreference", registered.getDietaryPreference());
+                JsonArray favorites = new JsonArray();
+                for (int recipeId : registered.getFavoriteRecipeIds()) {
+                    favorites.add(recipeId);
+                }
+                o.add("favorites", favorites);
             }
             array.add(o);
         }
@@ -78,7 +83,14 @@ public final class UserJsonMapper {
                 require(o, "email").getAsString(),
                 require(o, "passwordHash").getAsString());
         if (user instanceof RegisteredUser) {
-            ((RegisteredUser) user).setDietaryPreference(optional(o, "dietaryPreference"));
+            RegisteredUser registered = (RegisteredUser) user;
+            registered.setDietaryPreference(optional(o, "dietaryPreference"));
+            JsonElement favorites = o.get("favorites");
+            if (favorites != null && favorites.isJsonArray()) {
+                for (JsonElement recipeId : favorites.getAsJsonArray()) {
+                    registered.addFavorite(recipeId.getAsInt());
+                }
+            }
         }
         return user;
     }

@@ -38,6 +38,26 @@ public class UserJsonMapperTest {
         assertEquals("ali@mail.com", ali.getEmail());
         assertEquals("hash1", ali.getPasswordHash());
     }
+    @Test
+    public void roundTrip_keepsFavorites() {
+        RegisteredUser ali = new RegisteredUser(1, "Ali", "ali@mail.com", "h");
+        ali.addFavorite(7);
+        ali.addFavorite(3);
+        List<User> loaded = UserJsonMapper.fromJson(
+                UserJsonMapper.toJson(Arrays.<User>asList(ali)));
+        RegisteredUser loadedAli = (RegisteredUser) loaded.get(0);
+        assertTrue(loadedAli.isFavorite(7));
+        assertTrue(loadedAli.isFavorite(3));
+        assertEquals(2, loadedAli.getFavoriteRecipeIds().size());
+    }
+
+    @Test
+    public void fromJson_noFavoritesField_givesNoFavorites() {
+        String json = "[{\"id\":1,\"role\":\"REGISTERED_USER\",\"name\":\"Z\","
+                + "\"email\":\"z@mail.com\",\"passwordHash\":\"h\"}]";
+        RegisteredUser user = (RegisteredUser) UserJsonMapper.fromJson(json).get(0);
+        assertTrue(user.getFavoriteRecipeIds().isEmpty());
+    }
 
     @Test
     public void roundTrip_keepsDietaryPreference() {

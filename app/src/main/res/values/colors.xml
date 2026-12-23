@@ -2,4 +2,19 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="brand_primary">#00695C</color>
+    <color name="brand_container">#D6EDE9</color>
+    <color name="brand_on_container">#00251F</color>
+    <color name="background">#F4F7F7</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="text_secondary">#5F6B6A</color>
+    <color name="error_red">#B3261E</color>
+    <color name="text_primary">#1B2B2A</color>
+    <color name="surface_variant">#E3EBEA</color>
+    <color name="outline">#8FA09E</color>
+    <color name="rejection_bg">#FBE9E7</color>
+    <color name="status_published">#2E7D32</color>
+    <color name="status_pending">#B26A00</color>
+    <color name="status_rejected">#B3261E</color>
+    <color name="status_neutral">#5F6B6A</color>
 </resources>
