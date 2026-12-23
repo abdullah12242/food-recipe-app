@@ -37,6 +37,7 @@ dependencies {
     implementation(libs.appcompat)
     implementation("com.google.code.gson:gson:2.10.1")
     implementation(libs.material)
+    implementation("com.google.android.material:material:1.12.0")
     implementation(libs.activity)
     implementation(libs.constraintlayout)
     testImplementation(libs.junit)
