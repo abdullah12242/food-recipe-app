@@ -5,6 +5,7 @@ import com.abdullah.foodrecipeapp.controller.AuthController;
 import com.abdullah.foodrecipeapp.controller.RecipeController;
 import com.abdullah.foodrecipeapp.controller.ReviewController;
 import com.abdullah.foodrecipeapp.model.User;
+import com.abdullah.foodrecipeapp.model.UserFactory;
 import com.abdullah.foodrecipeapp.controller.FavoritesController;
 import com.abdullah.foodrecipeapp.repository.FileStorage;
 import com.abdullah.foodrecipeapp.repository.RecipeRepository;
@@ -32,6 +33,7 @@ public class AppContainer {
     private final AdminController admin;
     private final ReviewController reviews;
     private final Session session;
+    private final InMemoryPushClient pushClient;
 
     public AppContainer(File filesDir, long autoSaveIntervalMillis) {
         this.userRepository = new UserRepository();
@@ -53,7 +55,8 @@ public class AppContainer {
         this.auth = new AuthController(userRepository);
         this.recipes = new RecipeController(recipeRepository);
 
-        NotificationService notifications = new PushNotificationAdapter(new InMemoryPushClient());
+        this.pushClient = new InMemoryPushClient();
+        NotificationService notifications = new PushNotificationAdapter(pushClient);
         this.admin = new AdminController(recipeRepository, auth, notifications);
         this.reviews = new ReviewController(recipeRepository, recipes);
         favorites = new FavoritesController(recipes, recipeRepository);
@@ -108,6 +111,10 @@ public class AppContainer {
         return favorites;
     }
 
+    public InMemoryPushClient getPushClient() {
+        return pushClient;
+    }
+
     /** Holds the currently logged-in user. */
     public static class Session {
         private User currentUser;
@@ -126,6 +133,10 @@ public class AppContainer {
 
         public boolean isLoggedIn() {
             return currentUser != null;
+        }
+
+        public boolean isAdmin() {
+            return currentUser != null && UserFactory.ROLE_ADMIN.equals(currentUser.getRole());
         }
     }
 }

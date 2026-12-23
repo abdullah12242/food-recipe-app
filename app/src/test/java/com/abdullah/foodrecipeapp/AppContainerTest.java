@@ -1,7 +1,9 @@
 package com.abdullah.foodrecipeapp;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 import com.abdullah.foodrecipeapp.model.Recipe;
 import com.abdullah.foodrecipeapp.model.RecipeBuilder;
@@ -63,6 +65,7 @@ public class AppContainerTest {
         assertNotNull(container.getSession());
         assertNotNull(container.getUserRepository());
         assertNotNull(container.getRecipeRepository());
+        assertNotNull(container.getPushClient());
     }
 
     @Test
@@ -80,5 +83,23 @@ public class AppContainerTest {
         container = open();
         User again = container.getAuth().login("ali@mail.com", "secret1");
         assertEquals(1, container.getFavorites().getFavorites(again).size());
+    }
+
+    @Test
+    public void session_isAdmin_returnsTrueOnlyForAdminUser() {
+        AppContainer app = open();
+        assertFalse(app.getSession().isAdmin());
+
+        User regUser = app.getAuth().register("Normal", "normal@mail.com", "pass123");
+        app.getSession().login(regUser);
+        assertFalse(app.getSession().isAdmin());
+
+        User adminUser = new com.abdullah.foodrecipeapp.model.Administrator(2, "Admin", "admin@mail.com", "pass123");
+        app.getSession().login(adminUser);
+        assertTrue(app.getSession().isAdmin());
+
+        app.getSession().logout();
+        assertFalse(app.getSession().isAdmin());
+        app.shutdown();
     }
 }
