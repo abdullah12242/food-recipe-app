@@ -19,6 +19,8 @@ import com.abdullah.foodrecipeapp.exception.InvalidRecipeException;
 import com.abdullah.foodrecipeapp.exception.InvalidStateTransitionException;
 import com.abdullah.foodrecipeapp.exception.NotAuthorizedException;
 import com.abdullah.foodrecipeapp.model.Ingredient;
+import com.abdullah.foodrecipeapp.model.Administrator;
+import com.abdullah.foodrecipeapp.model.RegisteredUser;
 
 public class RecipeControllerTest {
 
@@ -46,6 +48,51 @@ public class RecipeControllerTest {
             repo.remove(r.getRecipeId());
         }
         controller = new RecipeController(repo);
+    }
+    private final RegisteredUser author = new RegisteredUser(10, "Author", "a@mail.com", "h");
+    private final RegisteredUser stranger = new RegisteredUser(11, "Other", "o@mail.com", "h");
+    private final Administrator admin = new Administrator(1, "Admin", "admin@mail.com", "h");
+
+    @Test
+    public void getRecipeFor_publishedRecipe_isVisibleToEveryone() {
+        published(1, "Pancakes", "Flour", 0);
+        assertEquals("Pancakes", controller.getRecipeFor(stranger, 1).getTitle());
+        assertEquals("Pancakes", controller.getRecipeFor(null, 1).getTitle());
+    }
+
+    @Test
+    public void getRecipeFor_pendingRecipe_isVisibleToItsAuthor() {
+        addRecipe(1, 10, "Pending pie", "Flour", RecipeStatus.PENDING_REVIEW, 0);
+        assertEquals("Pending pie", controller.getRecipeFor(author, 1).getTitle());
+    }
+
+    @Test
+    public void getRecipeFor_pendingRecipe_isVisibleToAdministrator() {
+        addRecipe(1, 10, "Pending pie", "Flour", RecipeStatus.PENDING_REVIEW, 0);
+        assertEquals("Pending pie", controller.getRecipeFor(admin, 1).getTitle());
+    }
+
+    @Test
+    public void getRecipeFor_pendingRecipe_isHiddenFromOtherUsers() {
+        addRecipe(1, 10, "Pending pie", "Flour", RecipeStatus.PENDING_REVIEW, 0);
+        assertThrows(RecipeNotFoundException.class, () -> controller.getRecipeFor(stranger, 1));
+    }
+
+    @Test
+    public void getRecipeFor_pendingRecipe_isHiddenFromGuests() {
+        addRecipe(1, 10, "Pending pie", "Flour", RecipeStatus.PENDING_REVIEW, 0);
+        assertThrows(RecipeNotFoundException.class, () -> controller.getRecipeFor(null, 1));
+    }
+
+    @Test
+    public void getRecipeFor_rejectedRecipe_isVisibleToItsAuthor() {
+        addRecipe(1, 10, "Rejected roll", "Flour", RecipeStatus.REJECTED, 0);
+        assertEquals(RecipeStatus.REJECTED, controller.getRecipeFor(author, 1).getStatus());
+    }
+
+    @Test
+    public void getRecipeFor_unknownId_throwsRecipeNotFoundException() {
+        assertThrows(RecipeNotFoundException.class, () -> controller.getRecipeFor(admin, 99));
     }
 
     @Test

@@ -5,6 +5,7 @@ import com.abdullah.foodrecipeapp.controller.AuthController;
 import com.abdullah.foodrecipeapp.controller.RecipeController;
 import com.abdullah.foodrecipeapp.controller.ReviewController;
 import com.abdullah.foodrecipeapp.model.User;
+import com.abdullah.foodrecipeapp.controller.FavoritesController;
 import com.abdullah.foodrecipeapp.repository.FileStorage;
 import com.abdullah.foodrecipeapp.repository.RecipeRepository;
 import com.abdullah.foodrecipeapp.repository.UserRepository;
@@ -24,6 +25,7 @@ public class AppContainer {
     private final UserRepository userRepository;
     private final RecipeRepository recipeRepository;
     private final FileStorage storage;
+    private final FavoritesController favorites;
     private final AutoSaveService autoSave;
     private final AuthController auth;
     private final RecipeController recipes;
@@ -54,6 +56,7 @@ public class AppContainer {
         NotificationService notifications = new PushNotificationAdapter(new InMemoryPushClient());
         this.admin = new AdminController(recipeRepository, auth, notifications);
         this.reviews = new ReviewController(recipeRepository, recipes);
+        favorites = new FavoritesController(recipes, recipeRepository);
 
         this.session = new Session();
     }
@@ -66,6 +69,19 @@ public class AppContainer {
     /** Saves all changes immediately. */
     public void saveNow() {
         autoSave.saveNow();
+    }
+
+    /** Saves all changes and stops background services. */
+    public void shutdown() {
+        autoSave.stop();
+    }
+
+    public UserRepository getUserRepository() {
+        return userRepository;
+    }
+
+    public RecipeRepository getRecipeRepository() {
+        return recipeRepository;
     }
 
     public AuthController getAuth() {
@@ -86,6 +102,10 @@ public class AppContainer {
 
     public Session getSession() {
         return session;
+    }
+    /** @return the favorites controller */
+    public FavoritesController getFavorites() {
+        return favorites;
     }
 
     /** Holds the currently logged-in user. */

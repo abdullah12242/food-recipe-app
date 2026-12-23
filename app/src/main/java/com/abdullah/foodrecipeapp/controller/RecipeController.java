@@ -10,6 +10,8 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 import com.abdullah.foodrecipeapp.exception.NotAuthorizedException;
 import java.util.logging.Level;
+import com.abdullah.foodrecipeapp.model.User;
+import com.abdullah.foodrecipeapp.model.UserFactory;
 import java.util.logging.Logger;
 
 
@@ -31,6 +33,28 @@ public class RecipeController {
             throw new IllegalArgumentException("Repository must not be null");
         }
         this.repository = repository;
+    }
+    /**
+     * Returns a recipe for one viewer. Published recipes are visible to everyone;
+     * other recipes only to their author and to administrators.
+     *
+     * @param user     the viewer, may be null for a guest
+     * @param recipeId the recipe id
+     * @return the recipe
+     * @throws RecipeNotFoundException if it does not exist or the viewer may not see it
+     */
+    public Recipe getRecipeFor(User user, int recipeId) {
+        Recipe recipe = repository.findById(recipeId)
+                .orElseThrow(() -> new RecipeNotFoundException("No recipe with id " + recipeId));
+        if (recipe.getStatus() == RecipeStatus.PUBLISHED) {
+            return recipe;
+        }
+        boolean isAuthor = user != null && recipe.getAuthorId() == user.getUserId();
+        boolean isAdmin = user != null && UserFactory.ROLE_ADMIN.equals(user.getRole());
+        if (isAuthor || isAdmin) {
+            return recipe;
+        }
+        throw new RecipeNotFoundException("No recipe with id " + recipeId);
     }
     /** @return a new unused recipe id for a recipe that is being written */
     public int nextRecipeId() {
